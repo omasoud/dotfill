@@ -844,7 +844,7 @@ release checks; earlier device evidence is recorded above.
       broker wheel coverage and verify missing-runtime fallback to Windows AD.
 - [x] ENTRA-BROKER-11 Refresh dependencies for Python 3.15, address the
       certifi advisory, and document Windows installation and diagnostics.
-- [ ] ENTRA-BROKER-12 Run both Windows test suites, verify security alerts
+- [x] ENTRA-BROKER-12 Run both Windows test suites, verify security alerts
       and artifacts, then publish and smoke-test 1.5.2 on GitHub and PyPI.
 
 Windows verification (2026-12-11): the locked 0.20.6 broker lacked CPython
@@ -856,8 +856,20 @@ All 445 tests passed on both versions. The refreshed lockfile passed
 `uv audit`, and both distributions passed content checks, strict metadata
 checks and a publishing dry run.
 
+Release verification (2026-12-11): [v1.5.2](https://github.com/omasoud/dotfill/releases/tag/v1.5.2)
+tags `6c66f00`. GitHub marked Dependabot alert #6 fixed after detecting
+certifi 2026.11.20. Dependency, code and secret scanning showed no open
+alerts. The [publishing workflow](https://github.com/omasoud/dotfill/actions/runs/48915908263)
+passed all 445 tests on Linux and uploaded both distributions to
+[PyPI](https://pypi.org/project/dotfill/1.5.2/). Fresh Windows installs
+passed CLI checks on Python 3.14 and 3.15. On 3.15 the installed MSAL client
+initialized with the broker enabled and a separate source install passed.
+
 ## Future Roadmap
 
+- [ ] RELEASE-ACTIONS-01 Update checkout, setup-python and setup-uv to
+      releases targeting Node.js 24 and verify the publishing workflow
+      runs without the Node.js 20 deprecation warning.
 - [ ] Add query-string service-test auth after redacted URL plumbing and tests
       cover logs, `TestResult.error_message`, API responses, exception paths,
       and debug output.
