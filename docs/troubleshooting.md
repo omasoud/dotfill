@@ -122,8 +122,15 @@ Common causes on Windows:
   an explicit `.env` value. `entra: client_id is missing the broker redirect
   URI` means the configured app registration needs the redirect URI
   `ms-appx-web://Microsoft.AAD.BrokerPlugin/<client-id>`.
-  `entra: Windows sign-in broker unavailable` means the MSAL broker components
-  could not load; reinstall dotfill on Windows.
+- **Missing Windows sign-in broker.** If installation fails for
+  `pymsalruntime` on Python 3.15, upgrade to dotfill 1.5.2 or later. The
+  first Windows wheels for Python 3.15 shipped in `pymsalruntime` 0.20.8.
+  Run `uv tool upgrade dotfill` for a uv tool installation or
+  `python -m pip install --upgrade dotfill` in a pip environment. If your
+  project pins an older runtime, refresh its lockfile.
+  When the broker cannot load, dotfill reports
+  `entra: Windows sign-in broker unavailable` and continues to Windows AD
+  if enabled and needed. No browser sign-in opens.
 - `entra: previous lookup still running` means an earlier Entra request has
   timed out but its underlying call has not finished. Other detectors and the
   dashboard remain available. Retries resume after that worker exits; if it

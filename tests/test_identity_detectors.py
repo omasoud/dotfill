@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from dotfill import identity_entra
 from dotfill.config_models import (
     EffectiveConfig,
     EntraDetectorConfig,
@@ -171,6 +172,30 @@ def test_pinned_detector_runs_even_when_domains_satisfied() -> None:
     runner.detect(_request(pinned=("windows_ad",)), wait=None)
 
     assert ad.calls == 1
+
+
+def test_missing_broker_runtime_falls_back_to_windows_ad(monkeypatch: pytest.MonkeyPatch) -> None:
+    """MSAL can raise ImportError during setup before its UI hook runs."""
+
+    def missing_runtime(client_id: str, authority: str) -> None:
+        """Simulate MSAL with the native runtime missing."""
+        raise ImportError("Missing pymsalruntime")
+
+    monkeypatch.setattr(identity_entra, "_on_windows", lambda: True)
+    monkeypatch.setattr(identity_entra, "_create_app", missing_runtime)
+    ad = FakeDetector("windows_ad", make_identity_facts(mail="user@example.com"))
+    runner = DetectorRunner(
+        {
+            "entra": DetectorSpec("entra", identity_entra.detect_entra, 20),
+            "windows_ad": ad.spec(),
+        }
+    )
+
+    results = runner.detect(_request(), wait=None).results
+
+    assert results["entra"].outcome == "failed"
+    assert results["entra"].facts.diagnostics == ["entra: Windows sign-in broker unavailable"]
+    assert results["windows_ad"].facts.emails == ["user@example.com"]
 
 
 def test_slow_entra_failure_then_slow_ad_resolves_without_new_request() -> None:

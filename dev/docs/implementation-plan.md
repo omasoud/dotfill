@@ -838,6 +838,24 @@ distributions without yanks, and a fresh isolated Windows installation from
 PyPI passed `dotfill --help`. Antivirus reactions were not measured by these
 release checks; earlier device evidence is recorded above.
 
+### Windows Python 3.15 and release 1.5.2
+
+- [x] ENTRA-BROKER-10 Reproduce the locked Windows install failure, test
+      broker wheel coverage and verify missing-runtime fallback to Windows AD.
+- [x] ENTRA-BROKER-11 Refresh dependencies for Python 3.15, address the
+      certifi advisory, and document Windows installation and diagnostics.
+- [ ] ENTRA-BROKER-12 Run both Windows test suites, verify security alerts
+      and artifacts, then publish and smoke-test 1.5.2 on GitHub and PyPI.
+
+Windows verification (2026-12-11): the locked 0.20.6 broker lacked CPython
+3.15 wheels. Version 0.20.8 supplies them, so both 3.14 and 3.15 keep
+`msal[broker]`. On 3.15.2 without the runtime, MSAL 1.39.0 and 1.40.0 raised
+`ImportError` during construction. The detector returned the expected
+diagnostic and the runner continued to a simulated Windows AD detector.
+All 445 tests passed on both versions. The refreshed lockfile passed
+`uv audit`, and both distributions passed content checks, strict metadata
+checks and a publishing dry run.
+
 ## Future Roadmap
 
 - [ ] Add query-string service-test auth after redacted URL plumbing and tests

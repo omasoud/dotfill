@@ -7,7 +7,7 @@ Config schema: `../../docs/config-schema.md`
 
 ## Architecture
 
-dotfill is a Python 3.14 package with:
+dotfill is a Python 3.14+ package with:
 
 - Typer CLI;
 - FastAPI/Uvicorn local server;
@@ -391,7 +391,11 @@ and diagnostic parsing without requiring a live directory.
 `identity_entra.py` uses MSAL Python's Windows broker support (`msal[broker]`,
 which brings Microsoft's `pymsalruntime`) in process. It starts no
 PowerShell or other child process. `msal` is a Windows-only dependency and is
-imported only when the detector runs. The detector:
+imported only when the detector runs. Windows installations require
+`pymsalruntime` 0.20.8 or newer for CPython 3.15 wheel support. If the native
+runtime is missing, MSAL can raise `ImportError` during client construction.
+Both that error and a blocked browser launch yield the broker-unavailable
+diagnostic, allowing the next configured detector to run. The detector:
 
 1. builds a `PublicClientApplication` for the configured or built-in client ID
    with `enable_broker_on_windows=True` and authority

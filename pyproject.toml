@@ -1,6 +1,6 @@
 [project]
 name = "dotfill"
-version = "1.5.1"
+version = "1.5.2"
 description = "Local-only helper to populate and maintain a personal .env file with API tokens and identity variables"
 readme = "README.md"
 authors = [
@@ -14,12 +14,12 @@ classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Utilities",
 ]
@@ -30,8 +30,10 @@ dependencies = [
     "pydantic>=2.8",
     "python-dotenv>=1.0",
     "httpx>=0.27",
+    "certifi>=2026.10.18",  # GHSA-6q48-6c7w-9gw2
     "platformdirs>=4.10.0",
     "msal[broker]>=1.39.0 ; sys_platform == 'win32'",
+    "pymsalruntime>=0.20.8 ; sys_platform == 'win32'",  # First Windows CPython 3.15 wheels
 ]
 
 [project.scripts]
@@ -45,11 +47,12 @@ Documentation = "https://github.com/omasoud/dotfill/tree/main/docs"
 Issues = "https://github.com/omasoud/dotfill/issues"
 
 [build-system]
-requires = ["uv_build>=0.11.7,<0.12.0"]
+requires = ["uv_build>=0.13.10,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.0.0",
     "pytest>=9.0.3",
     "pytest-mock>=3.14",
     "respx>=0.21",
